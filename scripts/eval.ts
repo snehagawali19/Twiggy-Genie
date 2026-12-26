@@ -1,12 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
-import { Store } from '../apps/api/src/db.js';
+import { Store } from '@twiggy/database/store';
 import { createApp } from '../apps/api/src/app.js';
 import { dietAllows } from '../apps/api/src/commerce.js';
-import { centers, type ChatEvent, type Cart, type Order, type Profile } from '../packages/shared/src/schema.js';
+import { centers } from '@twiggy/config';
+import { type ChatEvent, type Cart, type Order, type Profile } from '@twiggy/types';
 import { demoCases, evalCaseSchema } from './eval-cases.js';
-import { demoCatalog } from '../apps/api/src/demo-data.js';
+import { demoCatalog } from '@twiggy/shared/demo-data';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 const args = process.argv.slice(2), input = args.includes('--intents') ? args[args.indexOf('--intents') + 1] : undefined;

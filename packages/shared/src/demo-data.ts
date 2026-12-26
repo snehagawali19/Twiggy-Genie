@@ -1,4 +1,5 @@
-import { cities, centers, type Catalog, type Dish } from '../../../packages/shared/src/schema.js';
+import { cities, centers } from '@twiggy/config';
+import { type Catalog, type Dish } from '@twiggy/types';
 
 // Deliberately synthetic fixtures. These are not the assignment's supplied dataset.
 export function demoCatalog(): Catalog {

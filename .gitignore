@@ -2,6 +2,12 @@ node_modules/
 .npm-cache/
 dist/
 build/
+apps/api/dist/
+packages/shared/dist/
+packages/types/dist/
+packages/database/dist/
+packages/validation/dist/
+packages/config/dist/
 .env
 .env.*
 !.env.example

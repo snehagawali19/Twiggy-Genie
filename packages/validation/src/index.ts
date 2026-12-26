@@ -1,13 +1,7 @@
 import { z } from 'zod';
+import { cities, allergens, statuses } from '@twiggy/config';
 
-export const cities = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'] as const;
-export const centers: Record<string, { lat: number; lng: number }> = {
-  Bengaluru: { lat: 12.9716, lng: 77.5946 }, Mumbai: { lat: 19.076, lng: 72.8777 },
-  Delhi: { lat: 28.6139, lng: 77.209 }, Hyderabad: { lat: 17.385, lng: 78.4867 },
-  Chennai: { lat: 13.0827, lng: 80.2707 }, Pune: { lat: 18.5204, lng: 73.8567 },
-};
 export const dietSchema = z.enum(['veg', 'non-veg', 'jain']);
-export const allergens = ['peanuts', 'tree_nuts', 'dairy', 'gluten', 'soy', 'sesame', 'eggs', 'fish', 'shellfish'] as const;
 export const allergenSchema = z.enum(allergens);
 export const locationSchema = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 export const profileSchema = z.object({
@@ -42,25 +36,9 @@ export const searchSchema = z.object({
   maxSpice: z.number().int().min(0).max(5).optional(), restaurantId: z.string().optional(),
   limit: z.number().int().min(1).max(100).default(12),
 });
-export const statuses = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const;
 export const cartSchema = z.object({
   version: z.number().int(), items: z.array(z.object({ dishId: z.string(), quantity: z.number().int(), dish: dishSchema, restaurant: restaurantSchema, eta: z.number() })),
   constraints: constraintsSchema, subtotal: z.number(), deliveryFee: z.number(), tax: z.number(), total: z.number(), eta: z.number(),
 });
 export const previewSchema = z.object({ confirmationId: z.string().uuid(), expiresAt: z.number(), cart: cartSchema, requiresExtraConfirmation: z.boolean(), address: z.string() });
 export const orderSchema = z.object({ id: z.string().uuid(), createdAt: z.number(), status: z.enum(statuses), cart: cartSchema, address: z.string(), city: z.string() });
-export type Profile = z.infer<typeof profileSchema>;
-export type Restaurant = z.infer<typeof restaurantSchema>;
-export type Dish = z.infer<typeof dishSchema>;
-export type Constraints = z.infer<typeof constraintsSchema>;
-export type Search = z.infer<typeof searchSchema>;
-export type CartLine = { dishId: string; quantity: number };
-export type Catalog = { source: string; restaurants: Restaurant[]; dishes: Dish[] };
-export type Cart = {
-  version: number; items: (CartLine & { dish: Dish; restaurant: Restaurant; eta: number })[];
-  constraints: Constraints; subtotal: number; deliveryFee: number; tax: number; total: number; eta: number;
-};
-export type Order = { id: string; createdAt: number; status: typeof statuses[number]; cart: Cart; address: string; city: string };
-export type Preview = { confirmationId: string; expiresAt: number; cart: Cart; requiresExtraConfirmation: boolean; address: string };
-export type ToolEvent = { type: 'tool_start' | 'tool_end'; name: string; args?: unknown; result?: unknown; durationMs?: number; error?: string };
-export type ChatEvent = ToolEvent | { type: 'text'; text: string } | { type: 'preview'; preview: Preview } | { type: 'order'; order: Order } | { type: 'done'; mode: string; toolCalls: number; latencyMs: number; costUsd: number | null } | { type: 'error'; message: string };

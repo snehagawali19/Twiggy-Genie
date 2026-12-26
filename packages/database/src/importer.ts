@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { cities, restaurantSchema, dishSchema, type Catalog } from '../../../packages/shared/src/schema.js';
+import { cities } from '@twiggy/config';
+import { restaurantSchema, dishSchema } from '@twiggy/validation';
+import { type Catalog } from '@twiggy/types';
 type Row = Record<string, unknown>;
 type FieldMap = { restaurants?: Record<string, string>; dishes?: Record<string, string> };
 

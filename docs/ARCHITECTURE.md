@@ -18,7 +18,7 @@ flowchart LR
 
 ## Responsibilities
 
-The Express process hosts commerce, the MCP endpoint, chat SSE, order SSE, and compiled static assets. Vite runs separately only in development. React uses the HTTP API; Genie uses a real MCP SDK client over loopback HTTP. All mutations converge on `Commerce`, including direct REST tool calls. There is no separate permissive agent-only path.
+The Express process hosts commerce, the MCP endpoint, chat SSE, order SSE, and compiled static assets. Vite runs separately only in development. React uses the HTTP API; Genie uses a real MCP SDK client over loopback HTTP. All mutations converge on `Commerce`, including direct REST tool calls. MCP belongs in `apps/api` because it shares the process, authentication, and commerce instance. The order simulator derives status from timestamps and needs no background worker.
 
 Node 24 supplies `node:sqlite`, so no native SQLite dependency or external database is required. SQL statements are parameterized. SQLite runs in WAL mode with foreign keys enabled. The process uses synchronous, short transactions for cart updates and checkout; external network work happens outside transactions. One deployment instance is supported. A shared database, distributed chat locks, and distributed limits are needed before adding replicas.
 
@@ -40,7 +40,7 @@ Catalog records are kept as validated JSON rather than fully normalized product 
 
 Passwords use Node's standard scrypt implementation with a fresh random salt and timing-safe comparisons. Unknown-account login still performs password derivation. Browser sessions use `HttpOnly`, `SameSite=Strict` cookies, with `Secure` in production. MCP accepts bearer tokens; tokens are random, expire, and are stored only as hashes. The user ID comes exclusively from the authenticated session, never from tool arguments. Catalog lookup is scoped to the user's city, and all carts/orders are keyed by that user ID.
 
-The MCP server uses the official SDK's `StreamableHTTPServerTransport` in stateless mode. A new apps/api/src/transport is created per request with that request's authenticated user captured in its tool callbacks. No shared transport can leak an identity across clients. `GET`/`DELETE` return 405 because standalone SSE sessions are not used. Inputs and structured outputs have Zod schemas. Tool errors return `isError`; unauthenticated transport requests return HTTP 401.
+The MCP server uses the official SDK's `StreamableHTTPServerTransport` in stateless mode. A new server and transport are created per request with that request's authenticated user captured in its tool callbacks. No shared transport can leak an identity across clients. `GET`/`DELETE` return 405 because standalone SSE sessions are not used. Inputs and structured outputs have Zod schemas. Tool errors return `isError`; unauthenticated transport requests return HTTP 401.
 
 This is personal-token authentication, not an OAuth authorization server. Inspector and clients supporting bearer headers can connect. Public clients requiring OAuth discovery need an OAuth integration before they can connect. Host and Origin checks mitigate DNS rebinding and cross-origin requests. The API sets security headers and limits JSON bodies. Login and general API rate limits are in-process.
 

@@ -3,7 +3,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import { Store } from './db.js';
+import { Store } from '@twiggy/database/store';
 import { Auth } from './auth.js';
 import { Commerce } from './commerce.js';
 import { Genie } from './agent.js';

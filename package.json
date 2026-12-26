@@ -7,35 +7,29 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "predev": "npm run build:packages",
     "dev": "node scripts/dev.mjs",
-    "dev:server": "tsx watch apps/api/src/index.ts",
-    "dev:web": "vite --config apps/web/vite.config.ts --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build --config apps/web/vite.config.ts && tsc -p tsconfig.server.json",
-    "start": "node build/apps/api/src/index.js",
-    "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test --test-concurrency=1 apps/api/tests/*.test.ts",
+    "dev:server": "npm run build:packages && tsx watch apps/api/src/index.ts",
+    "dev:web": "vite apps/web --config apps/web/vite.config.ts --host 127.0.0.1",
+    "build": "npm run build:packages && npm run typecheck && npm run build -w @twiggy/web && npm run build -w @twiggy/api",
+    "start": "node apps/api/dist/index.js",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web/tsconfig.json",
+    "test": "npm run test -w @twiggy/api",
     "test:browser": "playwright test",
     "eval": "tsx scripts/eval.ts",
     "data:import": "tsx scripts/import-data.ts",
-    "mcp:smoke": "tsx scripts/mcp-smoke.ts"
+    "mcp:smoke": "tsx scripts/mcp-smoke.ts",
+    "build:packages": "npm run build -w @twiggy/config && npm run build -w @twiggy/validation && npm run build -w @twiggy/types && npm run build -w @twiggy/shared && npm run build -w @twiggy/database"
   },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.26.0",
-    "express": "^5.1.0",
-    "lucide-react": "^0.468.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "zod": "^3.25.76"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@playwright/test": "^1.57.0",
-    "@types/express": "^5.0.6",
     "@types/node": "^24.10.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "@vitejs/plugin-react": "^5.1.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.0"
-  }
+    "typescript": "^5.9.3"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

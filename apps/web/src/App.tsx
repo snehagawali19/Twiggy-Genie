@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, ArrowUp, Check, CheckCheck, ChevronDown, CircleHelp, Clock3, Code2, Compass, Flame, Leaf, LoaderCircle, LogOut, MapPin, Minus, Package, Plus, Search, Settings2, ShieldCheck, ShoppingBag, Sparkles, Sprout, Star, Trash2, X } from 'lucide-react';
-import { allergens, centers, cities, statuses, type Cart, type ChatEvent, type Dish, type Order, type Preview, type Profile, type Restaurant, type ToolEvent } from '../../../packages/shared/src/schema';
+import { allergens, centers, cities, statuses } from '@twiggy/config';
+import { type Cart, type ChatEvent, type Dish, type Order, type Preview, type Profile, type Restaurant, type ToolEvent } from '@twiggy/types';
 import { api, callTool, money } from './api';
 import { FoodArt } from './FoodArt';
 

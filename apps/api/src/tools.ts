@@ -3,7 +3,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { Commerce } from './commerce.js';
 import { AppError } from './errors.js';
-import { cartSchema, constraintsSchema, dishSchema, orderSchema, previewSchema, profileSchema, restaurantSchema, searchSchema } from '../../../packages/shared/src/schema.js';
+import { cartSchema, constraintsSchema, dishSchema, orderSchema, previewSchema, profileSchema, restaurantSchema, searchSchema } from '@twiggy/validation';
 
 const hitSchema = dishSchema.extend({ restaurant: restaurantSchema, eta: z.number(), totalForOne: z.number() });
 const id = z.string().min(1).max(150);

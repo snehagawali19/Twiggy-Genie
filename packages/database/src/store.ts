@@ -2,8 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
-import { restaurantSchema, dishSchema, type Catalog } from '../../../packages/shared/src/schema.js';
-import { demoCatalog } from './demo-data.js';
+import { restaurantSchema, dishSchema } from '@twiggy/validation';
+import { type Catalog } from '@twiggy/types';
+import { demoCatalog } from '@twiggy/shared/demo-data';
 
 export class Store {
   db: DatabaseSync;

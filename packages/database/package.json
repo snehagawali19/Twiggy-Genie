@@ -1,0 +1,20 @@
+{
+  "name": "@twiggy/database",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./store": "./dist/store.js",
+    "./importer": "./dist/importer.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@twiggy/validation": "*",
+    "@twiggy/types": "*",
+    "@twiggy/shared": "*",
+    "@twiggy/config": "*",
+    "zod": "^3.25.76"
+  }
+}

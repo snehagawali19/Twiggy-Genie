@@ -31,7 +31,7 @@ The full profile shape is `{ name, address, city, location: {lat,lng}, diet, all
 
 ## Tool inputs
 
-All successful MCP tools return `{ data: ... }` as structured content and matching text content. REST tool routes return the `data` value directly. Query/list tools expose concrete result schemas via MCP discovery; see `packages/shared/src/schema.ts` and `apps/api/src/tools.ts`.
+All successful MCP tools return `{ data: ... }` as structured content and matching text content. REST tool routes return the `data` value directly. Query/list tools expose concrete result schemas via MCP discovery; see `packages/validation/src/index.ts`, `packages/types/src/index.ts`, and `apps/api/src/tools.ts`.
 
 | Tool | Input |
 | --- | --- |

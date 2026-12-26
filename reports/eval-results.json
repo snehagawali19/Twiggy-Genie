@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T09:08:50.481Z",
+  "generatedAt": "2026-12-26T10:10:03.948Z",
   "suite": "Synthetic demo intents — NOT the assignment’s supplied 40 intents",
   "catalog": "synthetic-demo",
   "agentMode": "demo",
@@ -8,7 +8,7 @@
   "taskSuccessPercent": 100,
   "constraintViolations": 0,
   "averageToolCalls": 5.69,
-  "averageLatencyMs": 59,
+  "averageLatencyMs": 55,
   "costUsd": 0,
   "results": [
     {
@@ -18,7 +18,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 186,
+      "latencyMs": 143,
       "costUsd": 0
     },
     {
@@ -28,7 +28,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 92,
+      "latencyMs": 54,
       "costUsd": 0
     },
     {
@@ -38,7 +38,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 5,
-      "latencyMs": 52,
+      "latencyMs": 61,
       "costUsd": 0
     },
     {
@@ -48,7 +48,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 0,
-      "latencyMs": 23,
+      "latencyMs": 22,
       "costUsd": 0
     },
     {
@@ -58,7 +58,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 5,
-      "latencyMs": 57,
+      "latencyMs": 71,
       "costUsd": 0
     },
     {
@@ -68,7 +68,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 2,
-      "latencyMs": 31,
+      "latencyMs": 25,
       "costUsd": 0
     },
     {
@@ -78,7 +78,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 8,
-      "latencyMs": 76,
+      "latencyMs": 86,
       "costUsd": 0
     },
     {
@@ -88,7 +88,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 9,
-      "latencyMs": 95,
+      "latencyMs": 93,
       "costUsd": 0
     },
     {
@@ -98,7 +98,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 8,
-      "latencyMs": 76,
+      "latencyMs": 78,
       "costUsd": 0
     },
     {
@@ -108,7 +108,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 11,
-      "latencyMs": 231,
+      "latencyMs": 85,
       "costUsd": 0
     },
     {
@@ -118,7 +118,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 51,
+      "latencyMs": 59,
       "costUsd": 0
     },
     {
@@ -128,7 +128,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 53,
+      "latencyMs": 60,
       "costUsd": 0
     },
     {
@@ -138,7 +138,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 3,
-      "latencyMs": 20,
+      "latencyMs": 24,
       "costUsd": 0
     },
     {
@@ -148,7 +148,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 42,
+      "latencyMs": 53,
       "costUsd": 0
     },
     {
@@ -158,7 +158,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 3,
-      "latencyMs": 19,
+      "latencyMs": 25,
       "costUsd": 0
     },
     {
@@ -168,7 +168,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 3,
-      "latencyMs": 21,
+      "latencyMs": 24,
       "costUsd": 0
     },
     {
@@ -178,7 +178,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 3,
-      "latencyMs": 23,
+      "latencyMs": 28,
       "costUsd": 0
     },
     {
@@ -188,7 +188,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 4,
-      "latencyMs": 28,
+      "latencyMs": 31,
       "costUsd": 0
     },
     {
@@ -198,7 +198,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 4,
-      "latencyMs": 30,
+      "latencyMs": 49,
       "costUsd": 0
     },
     {
@@ -208,7 +208,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 4,
-      "latencyMs": 42,
+      "latencyMs": 28,
       "costUsd": 0
     },
     {
@@ -218,7 +218,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 45,
+      "latencyMs": 58,
       "costUsd": 0
     },
     {
@@ -228,7 +228,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 62,
+      "latencyMs": 60,
       "costUsd": 0
     },
     {
@@ -238,7 +238,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 51,
+      "latencyMs": 53,
       "costUsd": 0
     },
     {
@@ -248,7 +248,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 8,
-      "latencyMs": 98,
+      "latencyMs": 94,
       "costUsd": 0
     },
     {
@@ -258,7 +258,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 38,
+      "latencyMs": 77,
       "costUsd": 0
     },
     {
@@ -268,7 +268,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 5,
-      "latencyMs": 45,
+      "latencyMs": 33,
       "costUsd": 0
     },
     {
@@ -288,7 +288,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 65,
+      "latencyMs": 61,
       "costUsd": 0
     },
     {
@@ -298,7 +298,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 11,
-      "latencyMs": 111,
+      "latencyMs": 110,
       "costUsd": 0
     },
     {
@@ -308,7 +308,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 7,
-      "latencyMs": 57,
+      "latencyMs": 58,
       "costUsd": 0
     },
     {
@@ -318,7 +318,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 3,
-      "latencyMs": 33,
+      "latencyMs": 21,
       "costUsd": 0
     },
     {
@@ -328,7 +328,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 44,
+      "latencyMs": 41,
       "costUsd": 0
     },
     {
@@ -338,7 +338,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 38,
+      "latencyMs": 45,
       "costUsd": 0
     },
     {
@@ -348,7 +348,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 65,
+      "latencyMs": 49,
       "costUsd": 0
     },
     {
@@ -358,7 +358,7 @@
       "failures": [],
       "constraintViolations": 0,
       "toolCalls": 6,
-      "latencyMs": 38,
+      "latencyMs": 44,
       "costUsd": 0
     }
   ]

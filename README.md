@@ -13,7 +13,11 @@ twiggy/
 │       ├── index.html
 │       └── vite.config.ts
 ├── packages/
-│   └── shared/src/       # Shared Zod schemas and TypeScript types
+│   ├── shared/src/       # Synthetic fixtures and common utilities
+│   ├── types/src/        # Shared TypeScript contracts
+│   ├── database/src/     # SQLite store and catalog importer
+│   ├── validation/src/   # Zod schemas
+│   └── config/src/       # Cities, allergens and order constants
 ├── tests/e2e/            # Playwright browser journeys
 ├── scripts/              # Development, import, evaluation and MCP tools
 ├── docs/                 # Architecture, API, dataset and original brief
@@ -25,7 +29,7 @@ twiggy/
 └── package.json
 ```
 
-Run all commands from the repository root. This monorepo uses one package manifest and lockfile to keep installation simple; `packages/shared` is internal source, not a separately published npm package. Generated frontend output is in `dist/`; compiled server/shared output is in `build/`.
+Run the documented commands from the repository root. Each app and package has its own npm workspace manifest. The root owns the lockfile and orchestration scripts. API and web import common code through workspace package names. Generated frontend output is in root `dist/`; compiled API and package output is in each workspace's `dist/`. MCP remains in `apps/api` because it uses the same HTTP server and per-user authentication. The time-based simulator needs no background worker.
 
 A working food-commerce backend, authenticated remote MCP server, and React food-ordering companion. Genie calls the same MCP endpoint that external assistants use. All orders are simulated; there are no payments or real deliveries.
 
@@ -52,7 +56,7 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:3001**. Use HTTPS and `NODE_ENV=production` on a public deployment. The compiled server is in `build/` and the frontend in `dist/`.
+Open **http://localhost:3001**. Use HTTPS and `NODE_ENV=production` on a public deployment. The compiled server is in `apps/api/dist/` and the frontend is in root `dist/`.
 
 ## Try it
 
@@ -142,14 +146,14 @@ Browser tests use installed Microsoft Edge on Windows. On other systems, run `np
 The evaluation runner creates isolated accounts, calls the HTTP signup/profile/chat endpoints, drives Genie through real MCP roundtrips, and checks cart/order outcomes after every turn. It reports task success, constraint violations, tool calls, scenario latency, and cost in `reports/eval-results.json`, `reports/eval-results.md`, and the block below. Running an evaluation does not change your development database.
 
 <!-- EVAL_RESULTS_START -->
-Evaluated 2026-12-26T09:08:50.481Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
+Evaluated 2026-12-26T10:10:03.948Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
 
 | Metric | Measured result |
 | --- | --- |
 | Task success | 35/35 (100%) |
 | Constraint violations | 0 |
 | Average tool calls per scenario | 5.69 |
-| Average scenario latency | 59 ms |
+| Average scenario latency | 55 ms |
 | Total model cost | $0.000000 |
 
 Latency includes all chat turns, MCP roundtrips, and outcome reads, excluding account setup. Demo mode uses no model, so its $0 cost and speed do not predict LLM performance. These are development fixtures, not an independent model-quality benchmark.
@@ -184,8 +188,11 @@ Run **one application instance** with its SQLite volume. SQLite is suitable for 
 - `apps/api/src/tools.ts`: 17 typed MCP tool definitions, all scoped to the authenticated user.
 - `apps/api/src/agent.ts`: guarded chat state machine, demo interpreter, real LLM adapter.
 - `apps/api/src/app.ts`: HTTP API, authentication middleware, SSE, and stateless Streamable HTTP.
-- `apps/api/src/db.ts`: parameterized SQLite persistence and transactions.
-- `apps/api/src/importer.ts`: validated JSON/CSV ingestion and field mapping.
+- `packages/database/src/store.ts`: parameterized SQLite persistence and transactions.
+- `packages/database/src/importer.ts`: validated JSON/CSV ingestion and field mapping.
+- `packages/validation/src/index.ts`: reusable Zod schemas.
+- `packages/types/src/index.ts`: shared TypeScript contracts.
+- `packages/config/src/index.ts`: city, allergen, and lifecycle constants.
 - `apps/web/src/`: responsive React app and original SVG food illustrations.
 - `apps/api/tests/` and `tests/e2e/`: backend, transport, security, importer, and browser checks.
 - `scripts/eval.ts`: reproducible end-to-end benchmark runner.

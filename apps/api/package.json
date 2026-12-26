@@ -1,0 +1,24 @@
+{
+  "name": "@twiggy/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/index.ts",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "express": "^5.1.0",
+    "zod": "^3.25.76",
+    "@twiggy/database": "*",
+    "@twiggy/config": "*",
+    "@twiggy/validation": "*",
+    "@twiggy/types": "*",
+    "@twiggy/shared": "*"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}

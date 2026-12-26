@@ -1,0 +1,16 @@
+{
+  "name": "@twiggy/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./demo-data": "./dist/demo-data.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@twiggy/config": "*",
+    "@twiggy/types": "*"
+  }
+}

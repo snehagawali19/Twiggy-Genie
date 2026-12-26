@@ -1,0 +1,16 @@
+{
+  "name": "@twiggy/validation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@twiggy/config": "*",
+    "zod": "^3.25.76"
+  }
+}

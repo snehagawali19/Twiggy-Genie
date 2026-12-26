@@ -1,6 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import type { ToolEvent } from '../../../packages/shared/src/schema.js';
+import type { ToolEvent } from '@twiggy/types';
 import { AppError } from './errors.js';
 
 export async function connectTools(url: string, token: string, emit: (event: ToolEvent) => void = () => {}) {
