@@ -1,0 +1,19 @@
+services:
+  twiggy:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      # Local Docker demo uses HTTP. Use production + HTTPS when deployed.
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3001
+      APP_ORIGIN: http://localhost:3001
+      DATABASE_PATH: /app/data/twiggy.sqlite
+      AGENT_MODE: demo
+      ORDER_STEP_MS: 15000
+    volumes:
+      - twiggy-data:/app/data
+    restart: unless-stopped
+volumes:
+  twiggy-data:

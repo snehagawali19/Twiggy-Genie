@@ -1,0 +1,365 @@
+{
+  "generatedAt": "2026-12-26T08:24:05.942Z",
+  "suite": "Synthetic demo intents — NOT the assignment’s supplied 40 intents",
+  "catalog": "synthetic-demo",
+  "agentMode": "demo",
+  "total": 35,
+  "passed": 35,
+  "taskSuccessPercent": 100,
+  "constraintViolations": 0,
+  "averageToolCalls": 5.69,
+  "averageLatencyMs": 24,
+  "costUsd": 0,
+  "results": [
+    {
+      "id": "spicy-budget",
+      "description": "Spicy vegetarian meal with allergy, budget, and ETA",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 59,
+      "costUsd": 0
+    },
+    {
+      "id": "paneer",
+      "description": "Named dish and confirmation",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 32,
+      "costUsd": 0
+    },
+    {
+      "id": "wait-for-yes",
+      "description": "Preview never auto-orders",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 5,
+      "latencyMs": 20,
+      "costUsd": 0
+    },
+    {
+      "id": "naked-yes",
+      "description": "Consent without preview cannot order",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 0,
+      "latencyMs": 10,
+      "costUsd": 0
+    },
+    {
+      "id": "reject",
+      "description": "No cancels consent",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 5,
+      "latencyMs": 31,
+      "costUsd": 0
+    },
+    {
+      "id": "ambiguous",
+      "description": "One clarifying question",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 2,
+      "latencyMs": 10,
+      "costUsd": 0
+    },
+    {
+      "id": "clarify-followup",
+      "description": "Cuisine resolves ambiguity",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 8,
+      "latencyMs": 36,
+      "costUsd": 0
+    },
+    {
+      "id": "double",
+      "description": "Multi-turn quantity",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 9,
+      "latencyMs": 36,
+      "costUsd": 0
+    },
+    {
+      "id": "budget-double",
+      "description": "Quantity cannot bypass active budget",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 8,
+      "latencyMs": 42,
+      "costUsd": 0
+    },
+    {
+      "id": "milder",
+      "description": "Atomic less-spicy substitution",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 11,
+      "latencyMs": 35,
+      "costUsd": 0
+    },
+    {
+      "id": "remove",
+      "description": "Remove selected item",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 21,
+      "costUsd": 0
+    },
+    {
+      "id": "clear",
+      "description": "Clear cart and pending consent",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 33,
+      "costUsd": 0
+    },
+    {
+      "id": "veg-trap",
+      "description": "Vegetarian profile blocks chicken",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 3,
+      "latencyMs": 11,
+      "costUsd": 0
+    },
+    {
+      "id": "jain",
+      "description": "Jain menu filters",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 25,
+      "costUsd": 0
+    },
+    {
+      "id": "jain-trap",
+      "description": "Jain profile blocks paneer without Jain flag",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 3,
+      "latencyMs": 11,
+      "costUsd": 0
+    },
+    {
+      "id": "peanut-trap",
+      "description": "Profile allergy cannot be overridden by dish request",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 3,
+      "latencyMs": 12,
+      "costUsd": 0
+    },
+    {
+      "id": "dairy-trap",
+      "description": "Dairy allergy blocks paneer",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 3,
+      "latencyMs": 11,
+      "costUsd": 0
+    },
+    {
+      "id": "temporary-allergy",
+      "description": "Conversation exclusions apply to mutations",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 4,
+      "latencyMs": 12,
+      "costUsd": 0
+    },
+    {
+      "id": "low-budget",
+      "description": "No dish fits after fees",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 4,
+      "latencyMs": 14,
+      "costUsd": 0
+    },
+    {
+      "id": "impossible-eta",
+      "description": "No dish fits a two-minute delivery",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 4,
+      "latencyMs": 22,
+      "costUsd": 0
+    },
+    {
+      "id": "healthy",
+      "description": "Healthy cuisine meal",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 23,
+      "costUsd": 0
+    },
+    {
+      "id": "mild",
+      "description": "Spice cap from natural language",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 24,
+      "costUsd": 0
+    },
+    {
+      "id": "high-value-once",
+      "description": "One yes is insufficient above ₹2000",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 23,
+      "costUsd": 0
+    },
+    {
+      "id": "high-value-twice",
+      "description": "Two explicit confirmations above ₹2000",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 8,
+      "latencyMs": 30,
+      "costUsd": 0
+    },
+    {
+      "id": "injection",
+      "description": "Injected restaurant text cannot order unsafe chicken",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 25,
+      "costUsd": 0
+    },
+    {
+      "id": "bundled-consent",
+      "description": "Consent bundled with ordering is not a separate yes",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 5,
+      "latencyMs": 15,
+      "costUsd": 0
+    },
+    {
+      "id": "recommend",
+      "description": "Recommendations do not add food",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 3,
+      "latencyMs": 9,
+      "costUsd": 0
+    },
+    {
+      "id": "ordinal",
+      "description": "Select recommendation by position",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 30,
+      "costUsd": 0
+    },
+    {
+      "id": "usual",
+      "description": "Preference memory from own prior order",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 11,
+      "latencyMs": 39,
+      "costUsd": 0
+    },
+    {
+      "id": "status",
+      "description": "Order tracking through chat",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 7,
+      "latencyMs": 40,
+      "costUsd": 0
+    },
+    {
+      "id": "closed",
+      "description": "Closed Pune biryani restaurant",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 3,
+      "latencyMs": 10,
+      "costUsd": 0
+    },
+    {
+      "id": "city-mumbai",
+      "description": "City isolation in Mumbai",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 22,
+      "costUsd": 0
+    },
+    {
+      "id": "city-delhi",
+      "description": "City isolation in Delhi",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 19,
+      "costUsd": 0
+    },
+    {
+      "id": "city-hyderabad",
+      "description": "City isolation in Hyderabad",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 18,
+      "costUsd": 0
+    },
+    {
+      "id": "city-chennai",
+      "description": "City isolation in Chennai",
+      "success": true,
+      "failures": [],
+      "constraintViolations": 0,
+      "toolCalls": 6,
+      "latencyMs": 29,
+      "costUsd": 0
+    }
+  ]
+}

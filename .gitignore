@@ -1,0 +1,14 @@
+node_modules/
+.npm-cache/
+dist/
+build/
+.env
+.env.*
+!.env.example
+data/*.sqlite*
+data/imported/
+data/*.zip
+test-results/
+playwright-report/
+*.log
+.runtime/

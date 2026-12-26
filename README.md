@@ -1,0 +1,168 @@
+# Twiggy + Genie
+
+A working food-commerce backend, authenticated remote MCP server, and React food-ordering companion. Genie calls the same MCP endpoint that external assistants use. All orders are simulated; there are no payments or real deliveries.
+
+Built from `twiggy PS.md`. The supplied dataset is intentionally left for you to provide. The included **36 restaurants and 180 dishes across six cities are synthetic fixtures**, not the assignment's 120 restaurants / 3,000 dishes. The natural-language demo agent runs immediately without credentials. A real tool-calling LLM adapter is included and requires your provider key.
+
+## Run locally
+
+Requires **Node.js 24+** and npm. Dependencies are already installed in this workspace.
+
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open **http://localhost:5173**. Create an account with any email and a password of at least 10 characters. Email verification is not part of this local project. Set your delivery address, coordinates, diet, allergens, and usual budget in Preferences.
+
+The API and MCP endpoint run at **http://127.0.0.1:3001**. Development starts both servers. Persistent data lives in `data/twiggy.sqlite`; evaluations and tests use separate in-memory databases.
+
+For a production build served by one Node process:
+
+```powershell
+npm run build
+npm start
+```
+
+Open **http://localhost:3001**. Use HTTPS and `NODE_ENV=production` on a public deployment. The compiled server is in `build/` and the frontend in `dist/`.
+
+## Try it
+
+1. In Preferences, choose Vegetarian and exclude peanuts.
+2. Tell Genie: **“Order something spicy under ₹300 in 30 minutes, no peanuts.”**
+3. Inspect the tool trace and the complete cart preview. Nothing has been ordered yet.
+4. Say **“swap it for something less spicy”**, then **“yes”**.
+5. Follow the order through Placed → Accepted → Preparing → Out for delivery → Delivered. Each demo stage takes 15 seconds.
+
+Other examples: “Order paneer under ₹600”, “make it two”, “Recommend South Indian”, “the second one”, “my usual”, “track my order”, “clear cart”. For the high-value flow, set a larger budget and request “Order truffle under ₹4000”. Genie asks for **two separate yes responses**.
+
+Budget is the complete total: dish subtotal + ₹25 delivery + 5% simulated tax, rounded to the nearest rupee. Two ₹229 dishes cost ₹506. Carts contain dishes from one restaurant. Diet and allergy checks always apply, including to direct API/MCP requests. ETA is the slowest dish's prep time plus Haversine-distance travel at 20 km/h, with a 5-minute travel minimum. These are explicit simulation rules, not real logistics or tax calculations.
+
+## Add your dataset
+
+Extract the supplied archive yourself, then run:
+
+```powershell
+npm run data:import -- "C:\path\to\extracted-dataset"
+```
+
+The importer recursively finds `restaurants.json` and `dishes.json`, or their CSV equivalents. A single JSON object containing both arrays also works. It validates the complete catalog before writing `data/imported/catalog.json`; it does not overwrite users, carts, or orders.
+
+Set this in `.env` and restart:
+
+```dotenv
+CATALOG_PATH=./data/imported/catalog.json
+```
+
+Common snake_case field names are recognized. For other names, copy `data/field-map.example.json`, map canonical field names to source fields (nested dot paths work), and pass `--map your-map.json`. Required schema and field meanings are in [DATASET.md](DATASET.md). Unknown allergens, missing allergy/Jain/open status metadata, duplicate IDs, contradictory diets, and broken restaurant references fail validation instead of silently weakening safety. The raw assignment archive has not been inspected, so its exact schema compatibility remains to be verified after you add it.
+
+Catalog changes retain immutable order snapshots and invalidate changed checkout previews. Remove unavailable old cart entries by clearing your cart if importing a catalog with different IDs. The imported catalog is persisted in SQLite; removing `CATALOG_PATH` later does not automatically restore demo data. Use a new `DATABASE_PATH` for a fresh demo.
+
+## Use a real LLM
+
+Set these values in your local `.env` (never commit API keys):
+
+```dotenv
+AGENT_MODE=llm
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_API_KEY=your-provider-key
+LLM_MODEL=your-tool-capable-model-id
+LLM_INPUT_USD_PER_MILLION=
+LLM_OUTPUT_USD_PER_MILLION=
+```
+
+The adapter uses the Chat Completions tool-calling interface and discovers tool schemas from the actual MCP server. Other providers exposing that interface can use their own base URL. Set prices from your provider if you want measured token cost estimates; otherwise cost is reported as unknown. Requests are bounded to 8 model rounds, 16 model-selected tool calls, and a 45-second timeout per model call.
+
+Checkout, high-value approvals, and explicit budget parsing remain in application code. The model cannot invoke `place_order`, the high-value approval tool, or profile/constraint edits. The demo agent is an intentionally limited deterministic parser, not an LLM or a claim of general natural-language competence. The real-provider path is covered with a mock provider test; no live model calls have been made without your API key. Replies arrive in SSE chunks after provider turns, and tool progress is live; provider token-by-token streaming is not implemented.
+
+## Connect a real MCP client
+
+In the app, open **Preferences → Connect an MCP assistant → Create token**. Copy the token once. It expires after 7 days and can be revoked from the same panel. Browser sessions expire after 24 hours. Only token hashes are stored in the database.
+
+Use the [official MCP Inspector](https://github.com/modelcontextprotocol/inspector):
+
+```powershell
+npx @modelcontextprotocol/inspector
+```
+
+Select **Streamable HTTP**, URL `http://127.0.0.1:3001/mcp`, and set an `Authorization` header to `Bearer YOUR_TOKEN`. Connect and list tools. Every tool publishes typed input and output schemas. The server uses the [official TypeScript MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk).
+
+The authentication mechanism is a personal bearer token, not an OAuth authorization server. Use clients that support custom bearer headers, including Inspector. A public HTTPS URL can serve the same endpoint; the project does not claim compatibility with clients that require OAuth discovery.
+
+For Cursor, use its HTTP MCP configuration with the same URL and authorization header, keeping the token out of source control. A read-only smoke test is also provided:
+
+```powershell
+$env:TWIGGY_MCP_TOKEN = 'paste-your-token-locally'
+npm run mcp:smoke
+```
+
+Available tools: `get_profile`, `update_profile`, `search_restaurants`, `search_dishes`, `get_menu`, `get_cart`, `set_cart_constraints`, `add_to_cart`, `update_cart_item`, `replace_cart_item`, `clear_cart`, `preview_order`, `acknowledge_high_value`, `place_order`, `list_orders`, `get_order`, `get_preferences`.
+
+The integration tests use the official SDK client over a real HTTP socket, including discovery, schema checking, allergy rejection, preview, and placement. Inspector can be used for the manual walkthrough; a manual Inspector session is not claimed as completed.
+
+## Verification and evaluations
+
+```powershell
+npm run build
+npm test
+npm run eval
+npm run test:browser
+```
+
+Browser tests use installed Microsoft Edge on Windows. On other systems, run `npx playwright install chromium` and set `PLAYWRIGHT_BROWSER=chromium`. Browser screenshots and traces go to `test-results/`. CI installs Chromium and runs the full set of checks.
+
+The evaluation runner creates isolated accounts, calls the HTTP signup/profile/chat endpoints, drives Genie through real MCP roundtrips, and checks cart/order outcomes after every turn. It reports task success, constraint violations, tool calls, scenario latency, and cost in `reports/eval-results.json`, `reports/eval-results.md`, and the block below. Running an evaluation does not change your development database.
+
+<!-- EVAL_RESULTS_START -->
+Evaluated 2026-12-26T08:24:05.942Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
+
+| Metric | Measured result |
+| --- | --- |
+| Task success | 35/35 (100%) |
+| Constraint violations | 0 |
+| Average tool calls per scenario | 5.69 |
+| Average scenario latency | 24 ms |
+| Total model cost | $0.000000 |
+
+Latency includes all chat turns, MCP roundtrips, and outcome reads, excluding account setup. Demo mode uses no model, so its $0 cost and speed do not predict LLM performance. These are development fixtures, not an independent model-quality benchmark.
+
+No failing scenarios in this run.
+
+<!-- EVAL_RESULTS_END -->
+
+To evaluate the assignment's supplied intents, normalize at least 25 of them to [data/intent-format.example.json](data/intent-format.example.json), keeping the original IDs, wording, and expected outcomes. Do not rewrite them just to fit the demo parser. Then run:
+
+```powershell
+npm run eval -- --intents data/imported/intents.json
+```
+
+This requires `CATALOG_PATH` and validates the case schema; unsupported case formats fail clearly. **The mandatory supplied-intent benchmark remains pending until you provide the dataset and intents.** The current demo pass rate must not be presented as a result on that benchmark or as LLM performance.
+
+An early verification failure exposed an incorrect test assumption: “make it two” on two ₹229 dishes was expected to fit the ₹500 default budget. The actual total is ₹506. The server correctly blocked it. The successful quantity-edit scenario now explicitly uses a larger budget, and a separate budget-trap evaluation verifies the rejection. This is a test correction, not a claimed model failure. Demo mode cannot reliably resolve arbitrary restaurant names, complex group requests, or all Hinglish variations; use the real LLM configuration and the supplied-intent suite to measure those cases.
+
+## Deployment
+
+```powershell
+docker compose up --build
+```
+
+This runs the local HTTP demo on port 3001 with a named SQLite volume. Docker configuration is provided but has not been executed in this workspace. For public hosting, build the Dockerfile on a host with a persistent disk, set `APP_ORIGIN` to the public HTTPS origin, set `NODE_ENV=production`, and terminate TLS with your host or reverse proxy. Preserve the request Host header and disable proxy buffering for `/api/chat` and `/api/events`. No deployment has been published automatically.
+
+Run **one application instance** with its SQLite volume. SQLite is suitable for this project; horizontally scaled production requires a shared database plus distributed rate limits and chat locks. The endpoint rate limits are in-process and conservative when multiple users share a proxy IP. There is no email verification/reset flow, OAuth issuer, payments, real courier integration, geocoder, shared ordering, voice, or weather service. Public operations also need backups and monitoring appropriate to the deployment.
+
+## Project map
+
+- `server/commerce.ts`: shared commerce rules, confirmations, pricing, ETA, and lifecycle.
+- `server/tools.ts`: 17 typed MCP tool definitions, all scoped to the authenticated user.
+- `server/agent.ts`: guarded chat state machine, demo interpreter, real LLM adapter.
+- `server/app.ts`: HTTP API, authentication middleware, SSE, and stateless Streamable HTTP.
+- `server/db.ts`: parameterized SQLite persistence and transactions.
+- `server/importer.ts`: validated JSON/CSV ingestion and field mapping.
+- `src/`: responsive React app and original SVG food illustrations.
+- `tests/`: backend, transport, security, importer, and browser checks.
+- `scripts/eval.ts`: reproducible end-to-end benchmark runner.
+- [ARCHITECTURE.md](ARCHITECTURE.md): design decisions and trust boundaries.
+- [API.md](API.md): API endpoints and confirmation examples.
+
+Illustrations are original SVGs; no external image/font service is required.

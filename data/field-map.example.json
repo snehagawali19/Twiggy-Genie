@@ -1,0 +1,4 @@
+{
+  "restaurants": { "id": "restaurant_id", "name": "name", "lat": "location.lat", "lng": "location.lng", "isOpen": "is_open" },
+  "dishes": { "id": "dish_id", "restaurantId": "restaurant_id", "diet": "diet", "jainFriendly": "jain_friendly", "spiceLevel": "spice_level", "price": "price", "prepTime": "prep_time" }
+}

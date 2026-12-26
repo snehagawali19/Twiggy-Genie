@@ -1,0 +1,9 @@
+[
+  {
+    "id": "supplied-intent-id",
+    "description": "Vegetarian meal under INR 300 with peanut exclusion",
+    "profile": { "diet": "veg", "allergens": ["peanuts"], "defaultBudget": 300, "city": "Bengaluru" },
+    "messages": ["Order something spicy under ₹300 in 30 minutes, no peanuts, I’m vegetarian", "yes"],
+    "expected": { "orderCount": 1, "maxTotal": 300, "maxEta": 30, "preview": true }
+  }
+]
