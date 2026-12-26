@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
-import { restaurantSchema, dishSchema, type Catalog } from '../shared/schema.js';
+import { restaurantSchema, dishSchema, type Catalog } from '../../../packages/shared/src/schema.js';
 import { demoCatalog } from './demo-data.js';
 
 export class Store {

@@ -1,12 +1,12 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { Store } from '../server/db.js';
-import { Commerce, distanceKm } from '../server/commerce.js';
-import { createApp } from '../server/app.js';
-import { connectTools } from '../server/mcp-client.js';
-import { parseConstraints } from '../server/agent.js';
-import { centers, type ChatEvent, type Profile, type Cart, type Preview, type Order } from '../shared/schema.js';
+import { Store } from '../src/db.js';
+import { Commerce, distanceKm } from '../src/commerce.js';
+import { createApp } from '../src/app.js';
+import { connectTools } from '../src/mcp-client.js';
+import { parseConstraints } from '../src/agent.js';
+import { centers, type ChatEvent, type Profile, type Cart, type Preview, type Order } from '../../../packages/shared/src/schema.js';
 import { createServer, request as httpRequest, type Server } from 'node:http';
 
 const store = new Store(':memory:');

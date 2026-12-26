@@ -1,8 +1,35 @@
 # Twiggy + Genie
 
+## Repository layout
+
+```text
+twiggy/
+├── apps/
+│   ├── api/
+│   │   ├── src/          # Express, commerce, auth, MCP and Genie
+│   │   └── tests/        # Backend and importer tests
+│   └── web/
+│       ├── src/          # React components, styles and API client
+│       ├── index.html
+│       └── vite.config.ts
+├── packages/
+│   └── shared/src/       # Shared Zod schemas and TypeScript types
+├── tests/e2e/            # Playwright browser journeys
+├── scripts/              # Development, import, evaluation and MCP tools
+├── docs/                 # Architecture, API, dataset and original brief
+├── data/                 # Dataset examples and local database
+├── reports/              # Evaluation results
+├── .github/workflows/    # CI
+├── Dockerfile
+├── compose.yaml
+└── package.json
+```
+
+Run all commands from the repository root. This monorepo uses one package manifest and lockfile to keep installation simple; `packages/shared` is internal source, not a separately published npm package. Generated frontend output is in `dist/`; compiled server/shared output is in `build/`.
+
 A working food-commerce backend, authenticated remote MCP server, and React food-ordering companion. Genie calls the same MCP endpoint that external assistants use. All orders are simulated; there are no payments or real deliveries.
 
-Built from `twiggy PS.md`. The supplied dataset is intentionally left for you to provide. The included **36 restaurants and 180 dishes across six cities are synthetic fixtures**, not the assignment's 120 restaurants / 3,000 dishes. The natural-language demo agent runs immediately without credentials. A real tool-calling LLM adapter is included and requires your provider key.
+Built from `docs/requirements.md`. The supplied dataset is intentionally left for you to provide. The included **36 restaurants and 180 dishes across six cities are synthetic fixtures**, not the assignment's 120 restaurants / 3,000 dishes. The natural-language demo agent runs immediately without credentials. A real tool-calling LLM adapter is included and requires your provider key.
 
 ## Run locally
 
@@ -55,7 +82,7 @@ Set this in `.env` and restart:
 CATALOG_PATH=./data/imported/catalog.json
 ```
 
-Common snake_case field names are recognized. For other names, copy `data/field-map.example.json`, map canonical field names to source fields (nested dot paths work), and pass `--map your-map.json`. Required schema and field meanings are in [DATASET.md](DATASET.md). Unknown allergens, missing allergy/Jain/open status metadata, duplicate IDs, contradictory diets, and broken restaurant references fail validation instead of silently weakening safety. The raw assignment archive has not been inspected, so its exact schema compatibility remains to be verified after you add it.
+Common snake_case field names are recognized. For other names, copy `data/field-map.example.json`, map canonical field names to source fields (nested dot paths work), and pass `--map your-map.json`. Required schema and field meanings are in [DATASET.md](docs/DATASET.md). Unknown allergens, missing allergy/Jain/open status metadata, duplicate IDs, contradictory diets, and broken restaurant references fail validation instead of silently weakening safety. The raw assignment archive has not been inspected, so its exact schema compatibility remains to be verified after you add it.
 
 Catalog changes retain immutable order snapshots and invalidate changed checkout previews. Remove unavailable old cart entries by clearing your cart if importing a catalog with different IDs. The imported catalog is persisted in SQLite; removing `CATALOG_PATH` later does not automatically restore demo data. Use a new `DATABASE_PATH` for a fresh demo.
 
@@ -115,14 +142,14 @@ Browser tests use installed Microsoft Edge on Windows. On other systems, run `np
 The evaluation runner creates isolated accounts, calls the HTTP signup/profile/chat endpoints, drives Genie through real MCP roundtrips, and checks cart/order outcomes after every turn. It reports task success, constraint violations, tool calls, scenario latency, and cost in `reports/eval-results.json`, `reports/eval-results.md`, and the block below. Running an evaluation does not change your development database.
 
 <!-- EVAL_RESULTS_START -->
-Evaluated 2026-12-26T08:24:05.942Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
+Evaluated 2026-12-26T09:08:50.481Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
 
 | Metric | Measured result |
 | --- | --- |
 | Task success | 35/35 (100%) |
 | Constraint violations | 0 |
 | Average tool calls per scenario | 5.69 |
-| Average scenario latency | 24 ms |
+| Average scenario latency | 59 ms |
 | Total model cost | $0.000000 |
 
 Latency includes all chat turns, MCP roundtrips, and outcome reads, excluding account setup. Demo mode uses no model, so its $0 cost and speed do not predict LLM performance. These are development fixtures, not an independent model-quality benchmark.
@@ -153,16 +180,16 @@ Run **one application instance** with its SQLite volume. SQLite is suitable for 
 
 ## Project map
 
-- `server/commerce.ts`: shared commerce rules, confirmations, pricing, ETA, and lifecycle.
-- `server/tools.ts`: 17 typed MCP tool definitions, all scoped to the authenticated user.
-- `server/agent.ts`: guarded chat state machine, demo interpreter, real LLM adapter.
-- `server/app.ts`: HTTP API, authentication middleware, SSE, and stateless Streamable HTTP.
-- `server/db.ts`: parameterized SQLite persistence and transactions.
-- `server/importer.ts`: validated JSON/CSV ingestion and field mapping.
-- `src/`: responsive React app and original SVG food illustrations.
-- `tests/`: backend, transport, security, importer, and browser checks.
+- `apps/api/src/commerce.ts`: shared commerce rules, confirmations, pricing, ETA, and lifecycle.
+- `apps/api/src/tools.ts`: 17 typed MCP tool definitions, all scoped to the authenticated user.
+- `apps/api/src/agent.ts`: guarded chat state machine, demo interpreter, real LLM adapter.
+- `apps/api/src/app.ts`: HTTP API, authentication middleware, SSE, and stateless Streamable HTTP.
+- `apps/api/src/db.ts`: parameterized SQLite persistence and transactions.
+- `apps/api/src/importer.ts`: validated JSON/CSV ingestion and field mapping.
+- `apps/web/src/`: responsive React app and original SVG food illustrations.
+- `apps/api/tests/` and `tests/e2e/`: backend, transport, security, importer, and browser checks.
 - `scripts/eval.ts`: reproducible end-to-end benchmark runner.
-- [ARCHITECTURE.md](ARCHITECTURE.md): design decisions and trust boundaries.
-- [API.md](API.md): API endpoints and confirmation examples.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): design decisions and trust boundaries.
+- [API.md](docs/API.md): API endpoints and confirmation examples.
 
 Illustrations are original SVGs; no external image/font service is required.

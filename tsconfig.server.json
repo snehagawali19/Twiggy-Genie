@@ -1,8 +1,18 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "module": "NodeNext", "moduleResolution": "NodeNext", "noEmit": false,
-    "allowImportingTsExtensions": false, "outDir": "build", "rootDir": ".", "types": ["node"]
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "outDir": "build",
+    "rootDir": ".",
+    "types": [
+      "node"
+    ]
   },
-  "include": ["server/**/*.ts", "shared/**/*.ts"]
+  "include": [
+    "apps/api/src/**/*.ts",
+    "packages/shared/src/**/*.ts"
+  ]
 }

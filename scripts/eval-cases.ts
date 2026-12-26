@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { profileSchema } from '../shared/schema.js';
+import { profileSchema } from '../packages/shared/src/schema.js';
 export const evalCaseSchema = z.object({
   id: z.string(), description: z.string(), profile: profileSchema.partial().default({}), messages: z.array(z.string()).min(1),
   expected: z.object({

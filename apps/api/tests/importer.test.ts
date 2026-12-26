@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { demoCatalog } from '../server/demo-data.js';
-import { normalizeCatalog, parseCsv } from '../server/importer.js';
+import { demoCatalog } from '../src/demo-data.js';
+import { normalizeCatalog, parseCsv } from '../src/importer.js';
 test('CSV handles quotes, commas, multiline fields, and escaped quotes', () => {
   assert.deepEqual(parseCsv('id,name,description\r\n1,"Rice, dal","A ""great""\nmeal"\r\n'), [{ id: '1', name: 'Rice, dal', description: 'A "great"\nmeal' }]);
   assert.throws(() => parseCsv('id,name\n1,"broken'), /Unclosed/);

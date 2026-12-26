@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { z } from 'zod';
-import { centers, profileSchema, type Profile } from '../shared/schema.js';
+import { centers, profileSchema, type Profile } from '../../../packages/shared/src/schema.js';
 import { Store } from './db.js';
 import { requireThat } from './errors.js';
 const derive = promisify(scrypt);

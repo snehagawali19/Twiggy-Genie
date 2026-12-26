@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { readCatalogSource } from '../server/importer.js';
+import { readCatalogSource } from '../apps/api/src/importer.js';
 const args = process.argv.slice(2), source = args[0];
 if (!source) { console.error('Usage: npm run data:import -- <extracted-folder-or-catalog.json> [--map field-map.json] [--out data/imported/catalog.json]'); process.exit(1); }
 const mapPath = args.includes('--map') ? args[args.indexOf('--map') + 1] : undefined;

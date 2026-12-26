@@ -1,4 +1,4 @@
-import { cities, centers, type Catalog, type Dish } from '../shared/schema.js';
+import { cities, centers, type Catalog, type Dish } from '../../../packages/shared/src/schema.js';
 
 // Deliberately synthetic fixtures. These are not the assignment's supplied dataset.
 export function demoCatalog(): Catalog {

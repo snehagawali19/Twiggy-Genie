@@ -1,12 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
-import { Store } from '../server/db.js';
-import { createApp } from '../server/app.js';
-import { dietAllows } from '../server/commerce.js';
-import { centers, type ChatEvent, type Cart, type Order, type Profile } from '../shared/schema.js';
+import { Store } from '../apps/api/src/db.js';
+import { createApp } from '../apps/api/src/app.js';
+import { dietAllows } from '../apps/api/src/commerce.js';
+import { centers, type ChatEvent, type Cart, type Order, type Profile } from '../packages/shared/src/schema.js';
 import { demoCases, evalCaseSchema } from './eval-cases.js';
-import { demoCatalog } from '../server/demo-data.js';
+import { demoCatalog } from '../apps/api/src/demo-data.js';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 const args = process.argv.slice(2), input = args.includes('--intents') ? args[args.indexOf('--intents') + 1] : undefined;

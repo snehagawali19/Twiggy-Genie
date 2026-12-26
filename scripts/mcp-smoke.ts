@@ -1,4 +1,4 @@
-import { connectTools } from '../server/mcp-client.js';
+import { connectTools } from '../apps/api/src/mcp-client.js';
 const token = process.env.TWIGGY_MCP_TOKEN;
 if (!token) throw new Error('Set TWIGGY_MCP_TOKEN to a token created in Preferences → Connect an MCP assistant.');
 const connection = await connectTools(process.env.TWIGGY_MCP_URL || 'http://127.0.0.1:3001/mcp', token);

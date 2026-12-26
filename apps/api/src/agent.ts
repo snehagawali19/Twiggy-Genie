@@ -1,4 +1,4 @@
-import type { Cart, ChatEvent, Constraints, Dish, Order, Preview, Profile } from '../shared/schema.js';
+import type { Cart, ChatEvent, Constraints, Dish, Order, Preview, Profile } from '../../../packages/shared/src/schema.js';
 import { Commerce } from './commerce.js';
 import { connectTools, type ToolConnection } from './mcp-client.js';
 import { AppError, requireThat } from './errors.js';
