@@ -17,6 +17,8 @@
     "test": "npm run test -w @twiggy/api",
     "test:browser": "playwright test",
     "eval": "tsx scripts/eval.ts",
+    "eval:challenge": "tsx scripts/eval-challenge.ts",
+    "llm:smoke": "tsx scripts/smoke-live-llm.ts",
     "data:import": "tsx scripts/import-data.ts",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
     "build:packages": "npm run build -w @twiggy/config && npm run build -w @twiggy/validation && npm run build -w @twiggy/types && npm run build -w @twiggy/shared && npm run build -w @twiggy/database"

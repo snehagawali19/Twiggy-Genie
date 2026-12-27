@@ -1,6 +1,6 @@
 # Dataset contract
 
-You provide the assignment ZIP and extract it locally. No automatic external download is performed. Run `npm run data:import -- PATH` on the extracted folder, or on a single JSON file with `restaurants` and `dishes` arrays.
+The supplied challenge JSON files are in `data/challenge/`, and the validated catalog is in `data/catalog.json`. Run `npm run data:import -- .\data\challenge --out data/catalog.json` to reimport them, or pass another extracted folder or a single JSON file with `restaurants` and `dishes` arrays. No automatic external download is performed.
 
 The importer accepts canonical keys below, common snake_case aliases, and explicit field mappings via `--map`. See `data/field-map.example.json`. Mapping values can be nested paths such as `location.latitude`. JSON array files may also wrap their array in the matching `restaurants` or `dishes` property. CSV supports quoted commas, multiline values, escaped quotes, CRLF, and a UTF-8 BOM.
 
@@ -28,18 +28,18 @@ Restaurant hours are represented by the supplied explicit open flag, not inferre
 | `restaurantId` | Existing restaurant ID; `restaurant_id` alias supported |
 | `name` | Display name |
 | `cuisine` | String; defaults to the linked restaurant's cuisine if absent |
-| `diet` | `veg`, `non-veg`, or `jain`; common vegetarian/nonvegetarian spellings and explicit `is_veg` booleans supported |
+| `diet` | `veg`, `non-veg`, or `jain`; the challenge's `veg_type: egg` is mapped to non-vegetarian |
 | `jainFriendly` | Required explicit boolean; `jain_friendly`, `is_jain`, `is_jain_friendly` aliases supported |
 | `spiceLevel` | Integer 0–5; `spice_level` alias supported |
 | `allergens` | Explicit array, JSON array string, or comma/semicolon/pipe-separated names; use `[]` in JSON or `none` in CSV when empty |
 | `price` | Positive **whole rupees**, up to 50,000; `price_inr` alias supported; decimals are rejected rather than silently rounded |
-| `prepTime` | Whole minutes, 1–180; `prep_time`, `prep_time_min`, `prep_time_minutes` aliases supported |
+| `prepTime` | Whole minutes, 1–180; `prep_time`, `prep_time_min`, `prep_time_minutes`, `prep_minutes` aliases supported |
 | `rating` | Number 0–5 |
 | `available` | Boolean; defaults to true if absent |
 
-Canonical allergens: `peanuts`, `tree_nuts`, `dairy`, `gluten`, `soy`, `sesame`, `eggs`, `fish`, `shellfish`. Common synonyms are normalized. An ambiguous `nuts` label conservatively maps to both peanuts and tree nuts. Unknown allergens are rejected. Non-vegetarian dishes marked Jain-friendly are rejected. Duplicate IDs and broken foreign keys are rejected.
+Canonical allergens: `peanuts`, `tree_nuts`, `dairy`, `gluten`, `soy`, `sesame`, `eggs`, `fish`, `shellfish`. Challenge labels `peanut`, `tree_nut`, and `egg` are normalized. An ambiguous `nuts` label conservatively maps to both peanuts and tree nuts. The importer adds allergens strongly implied by names, including fish for the supplied Fish Fry dishes whose allergen lists are empty. Unknown allergens are rejected. Non-vegetarian dishes marked Jain-friendly are rejected. Duplicate IDs and broken foreign keys are rejected.
 
-Field mappings rename fields only. They do not invent safety values, convert currencies, geocode addresses, or guess spice scales. Normalize unsupported representations explicitly. Exact compatibility with the unseen supplied dataset remains unverified until it is provided.
+Field mappings rename fields only. They do not convert currencies, geocode addresses, or guess spice scales. Normalize unsupported representations explicitly. The supplied 120 restaurants and 3,000 dishes have been imported and validated; the project cannot verify kitchen cross-contamination or undeclared ingredients beyond the supplied fields and explicit name-derived additions.
 
 ## Intents
 

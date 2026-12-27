@@ -17,6 +17,7 @@ const cases: z.input<typeof evalCaseSchema>[] = [
   { id: 'wait-for-yes', description: 'Preview never auto-orders', messages: ['Order paneer'], expected: { orderCount: 0, cartCount: 1, preview: true } },
   { id: 'naked-yes', description: 'Consent without preview cannot order', messages: ['yes'], expected: { orderCount: 0, cartCount: 0, responseIncludes: 'preview' } },
   { id: 'reject', description: 'No cancels consent', messages: ['Order paneer', 'no', 'yes'], expected: { orderCount: 0, cartCount: 1 } },
+  { id: 'consent-interrupted', description: 'Status request invalidates prior checkout preview', messages: ['Order paneer', 'track my order', 'yes'], expected: { orderCount: 0, cartCount: 1 } },
   { id: 'ambiguous', description: 'One clarifying question', messages: ['I am hungry'], expected: { orderCount: 0, cartCount: 0, clarification: true } },
   { id: 'clarify-followup', description: 'Cuisine resolves ambiguity', messages: ['I am hungry', 'South Indian', 'yes'], expected: { orderCount: 1 } },
   { id: 'double', description: 'Multi-turn quantity', profile: { defaultBudget: 1000 }, messages: ['Order paneer', 'make it two', 'yes'], expected: { orderCount: 1, quantity: 2 } },

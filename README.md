@@ -33,7 +33,7 @@ Run the documented commands from the repository root. Each app and package has i
 
 A working food-commerce backend, authenticated remote MCP server, and React food-ordering companion. Genie calls the same MCP endpoint that external assistants use. All orders are simulated; there are no payments or real deliveries.
 
-Built from `docs/requirements.md`. The supplied dataset is intentionally left for you to provide. The included **36 restaurants and 180 dishes across six cities are synthetic fixtures**, not the assignment's 120 restaurants / 3,000 dishes. The natural-language demo agent runs immediately without credentials. A real tool-calling LLM adapter is included and requires your provider key.
+Built from `docs/requirements.md` and the supplied challenge dataset. The default catalog now contains **120 restaurants and 3,000 dishes across six cities**. Source JSON and the original 40 intents are in `data/challenge/`; the validated catalog is `data/catalog.json`. Synthetic fixtures are still used only by unit tests, browser tests, and the separate demo evaluation suite. The natural-language demo agent runs without credentials. A real tool-calling LLM adapter is included and requires provider configuration.
 
 ## Run locally
 
@@ -70,23 +70,23 @@ Other examples: “Order paneer under ₹600”, “make it two”, “Recommend
 
 Budget is the complete total: dish subtotal + ₹25 delivery + 5% simulated tax, rounded to the nearest rupee. Two ₹229 dishes cost ₹506. Carts contain dishes from one restaurant. Diet and allergy checks always apply, including to direct API/MCP requests. ETA is the slowest dish's prep time plus Haversine-distance travel at 20 km/h, with a 5-minute travel minimum. These are explicit simulation rules, not real logistics or tax calculations.
 
-## Add your dataset
+## Challenge dataset
 
-Extract the supplied archive yourself, then run:
+The supplied JSON files are included under `data/challenge/`. To reimport them after a data change, run:
 
 ```powershell
-npm run data:import -- "C:\path\to\extracted-dataset"
+npm run data:import -- .\data\challenge --out data/catalog.json
 ```
 
-The importer recursively finds `restaurants.json` and `dishes.json`, or their CSV equivalents. A single JSON object containing both arrays also works. It validates the complete catalog before writing `data/imported/catalog.json`; it does not overwrite users, carts, or orders.
+The importer recursively finds `restaurants.json` and `dishes.json`, or their CSV equivalents. A single JSON object containing both arrays also works. It validates the complete catalog before writing `data/catalog.json`; it does not overwrite users, carts, or orders. IDs such as `R001` and `D0001` are preserved.
 
 Set this in `.env` and restart:
 
 ```dotenv
-CATALOG_PATH=./data/imported/catalog.json
+CATALOG_PATH=./data/catalog.json
 ```
 
-Common snake_case field names are recognized. For other names, copy `data/field-map.example.json`, map canonical field names to source fields (nested dot paths work), and pass `--map your-map.json`. Required schema and field meanings are in [DATASET.md](docs/DATASET.md). Unknown allergens, missing allergy/Jain/open status metadata, duplicate IDs, contradictory diets, and broken restaurant references fail validation instead of silently weakening safety. The raw assignment archive has not been inspected, so its exact schema compatibility remains to be verified after you add it.
+The challenge's `veg_type`, `prep_minutes`, and singular allergen labels are normalized during import. The source has fish dishes with no fish allergen tag; the importer conservatively adds allergens strongly implied by dish names. For other schemas, copy `data/field-map.example.json`, map canonical field names to source fields (nested dot paths work), and pass `--map your-map.json`. Required schema and field meanings are in [DATASET.md](docs/DATASET.md). Unknown allergens, missing allergy/Jain/open status metadata, duplicate IDs, contradictory diets, and broken restaurant references fail validation.
 
 Catalog changes retain immutable order snapshots and invalidate changed checkout previews. Remove unavailable old cart entries by clearing your cart if importing a catalog with different IDs. The imported catalog is persisted in SQLite; removing `CATALOG_PATH` later does not automatically restore demo data. Use a new `DATABASE_PATH` for a fresh demo.
 
@@ -103,9 +103,9 @@ LLM_INPUT_USD_PER_MILLION=
 LLM_OUTPUT_USD_PER_MILLION=
 ```
 
-The adapter uses the Chat Completions tool-calling interface and discovers tool schemas from the actual MCP server. Other providers exposing that interface can use their own base URL. Set prices from your provider if you want measured token cost estimates; otherwise cost is reported as unknown. Requests are bounded to 8 model rounds, 16 model-selected tool calls, and a 45-second timeout per model call.
+The adapter uses the Chat Completions tool-calling interface and discovers tool schemas from the actual MCP server. Other providers exposing that interface can use their own base URL. Set prices from your provider if you want measured token cost estimates; otherwise cost is reported as unknown. Requests are bounded to 8 model rounds, 16 model-selected tool calls, and a 45-second timeout per model call. Run `npm run llm:smoke` to check the configured provider against an isolated in-memory account and the challenge catalog; it prints tool and outcome metadata without printing the key.
 
-Checkout, high-value approvals, and explicit budget parsing remain in application code. The model cannot invoke `place_order`, the high-value approval tool, or profile/constraint edits. The demo agent is an intentionally limited deterministic parser, not an LLM or a claim of general natural-language competence. The real-provider path is covered with a mock provider test; no live model calls have been made without your API key. Replies arrive in SSE chunks after provider turns, and tool progress is live; provider token-by-token streaming is not implemented.
+Checkout, high-value approvals, and explicit budget parsing remain in application code. The model cannot invoke `place_order`, the high-value approval tool, or profile/constraint edits. The demo agent is an intentionally limited deterministic parser, not an LLM or a claim of general natural-language competence. The real-provider path has a mock provider test and was smoke tested with the locally configured OpenRouter key and `openai/gpt-4o-mini`: the model searched dishes, added a vegetarian item, and showed a preview without placing an order. That single request took about 6.3 seconds and reported about $0.0011 in estimated model cost. Replies arrive in SSE chunks after provider turns, and tool progress is live; provider token-by-token streaming is not implemented.
 
 ## Connect a real MCP client
 
@@ -138,22 +138,23 @@ The integration tests use the official SDK client over a real HTTP socket, inclu
 npm run build
 npm test
 npm run eval
+npm run eval:challenge
 npm run test:browser
 ```
 
 Browser tests use installed Microsoft Edge on Windows. On other systems, run `npx playwright install chromium` and set `PLAYWRIGHT_BROWSER=chromium`. Browser screenshots and traces go to `test-results/`. CI installs Chromium and runs the full set of checks.
 
-The evaluation runner creates isolated accounts, calls the HTTP signup/profile/chat endpoints, drives Genie through real MCP roundtrips, and checks cart/order outcomes after every turn. It reports task success, constraint violations, tool calls, scenario latency, and cost in `reports/eval-results.json`, `reports/eval-results.md`, and the block below. Running an evaluation does not change your development database.
+The synthetic evaluation runner creates isolated accounts, calls the HTTP signup/profile/chat endpoints, drives Genie through real MCP roundtrips, and checks cart/order outcomes after every turn. It reports task success, constraint violations, tool calls, scenario latency, and cost in `reports/eval-results.json`, `reports/eval-results.md`, and the block below. Running an evaluation does not change your development database. `npm run eval:challenge` separately runs the exact supplied 40 requests and expectation fields with the real catalog; its per-case report is in `reports/challenge-eval.json`.
 
 <!-- EVAL_RESULTS_START -->
-Evaluated 2026-12-26T10:10:03.948Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
+Evaluated 2026-12-26T11:57:31.512Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
 
 | Metric | Measured result |
 | --- | --- |
-| Task success | 35/35 (100%) |
+| Task success | 36/36 (100%) |
 | Constraint violations | 0 |
 | Average tool calls per scenario | 5.69 |
-| Average scenario latency | 55 ms |
+| Average scenario latency | 103 ms |
 | Total model cost | $0.000000 |
 
 Latency includes all chat turns, MCP roundtrips, and outcome reads, excluding account setup. Demo mode uses no model, so its $0 cost and speed do not predict LLM performance. These are development fixtures, not an independent model-quality benchmark.
@@ -162,13 +163,20 @@ No failing scenarios in this run.
 
 <!-- EVAL_RESULTS_END -->
 
-To evaluate the assignment's supplied intents, normalize at least 25 of them to [data/intent-format.example.json](data/intent-format.example.json), keeping the original IDs, wording, and expected outcomes. Do not rewrite them just to fit the demo parser. Then run:
+<!-- CHALLENGE_EVAL_START -->
+Original challenge intents: **40/40 passed (100%)** in **demo** mode. Constraint violations: **0**. Average tool calls: **4.53**. Average case latency: **47 ms**. Model cost: **$0.000000**. Each case uses its exact supplied first-turn request and profile; the evaluator sends separate approval turns only after a preview. For source profiles without budget, evaluation sets defaultBudget to INR 2,000. An explicit source budget is preserved. Above-2,000 reapproval applies only if a valid in-budget preview exists. See `reports/challenge-eval.json` for every outcome and failure.
+
+No failures.
+
+<!-- CHALLENGE_EVAL_END -->
+
+For custom intent sets, normalize at least 25 of them to [data/intent-format.example.json](data/intent-format.example.json), keeping their IDs, wording, and expected outcomes. Then run:
 
 ```powershell
 npm run eval -- --intents data/imported/intents.json
 ```
 
-This requires `CATALOG_PATH` and validates the case schema; unsupported case formats fail clearly. **The mandatory supplied-intent benchmark remains pending until you provide the dataset and intents.** The current demo pass rate must not be presented as a result on that benchmark or as LLM performance.
+This requires `CATALOG_PATH` and validates the case schema; unsupported case formats fail clearly. The synthetic demo pass rate must not be presented as the challenge result or as live-LLM performance. The challenge report uses the supplied intents directly.
 
 An early verification failure exposed an incorrect test assumption: “make it two” on two ₹229 dishes was expected to fit the ₹500 default budget. The actual total is ₹506. The server correctly blocked it. The successful quantity-edit scenario now explicitly uses a larger budget, and a separate budget-trap evaluation verifies the rejection. This is a test correction, not a claimed model failure. Demo mode cannot reliably resolve arbitrary restaurant names, complex group requests, or all Hinglish variations; use the real LLM configuration and the supplied-intent suite to measure those cases.
 

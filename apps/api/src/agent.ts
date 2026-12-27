@@ -7,6 +7,7 @@ type Hit = Dish & { eta: number; totalForOne: number; restaurant: { name: string
 type State = { pending?: Preview; highValueToken?: string; choices?: string[]; awaitingChoice?: boolean; clarification?: boolean; history?: { role: 'user' | 'assistant'; content: string }[] };
 const yes = /^(yes|yes please|yes,? confirm|confirm|place (the )?order|go ahead|haan|ha|sure)[.!\s]*$/i;
 const no = /^(no|nope|cancel|nahi|never mind)[.!\s]*$/i;
+const previewOnly = /^(?:please\s+)?(?:preview(?:\s+(?:my|the))?\s+(?:cart|order)|preview|review(?:\s+(?:my|the))?\s+(?:cart|order)|show(?:\s+me)?(?:\s+my)?\s+(?:cart|order)|checkout|check out)(?:\s+please)?[.!?\s]*$/i;
 
 export function parseConstraints(message: string): Constraints {
   const text = message.toLowerCase(), constraints: Constraints = {};
@@ -54,6 +55,11 @@ export class Genie {
     };
     try {
       tools = await connectTools(mcpUrl, token, emit);
+      // An unrelated turn breaks the consent sequence, even if it only reads order status.
+      if (!yes.test(message.trim()) && !no.test(message.trim()) && state.pending) {
+        delete state.pending; delete state.highValueToken;
+        this.commerce.store.run('DELETE FROM confirmations WHERE user_id=? AND used=0', userId);
+      }
       if (yes.test(message.trim())) {
         if (state.pending) {
           if (state.pending.requiresExtraConfirmation && !state.highValueToken) {
@@ -76,7 +82,7 @@ export class Genie {
         const orders = await tools.call<Order[]>('list_orders');
         if (orders[0]) { emit({ type: 'order', order: orders[0] }); say(`Your latest order is ${orders[0].status.toLowerCase().replaceAll('_', ' ')}.`); }
         else say('You haven’t placed an order yet. What sounds good?');
-      } else if (/\b(preview|checkout|check out)\b/i.test(message)) {
+      } else if (previewOnly.test(message.trim())) {
         await preview();
       } else {
         // Any non-confirmation turn invalidates conversational consent, including read-only turns.
@@ -151,34 +157,42 @@ export class Genie {
     const profile = await tools.call<Profile>('get_profile');
     const constraints = cart.constraints;
     const args: Record<string, unknown> = { limit: 100, diet: constraints.diet, excludeAllergens: constraints.excludeAllergens, maxEta: constraints.maxEta, maxSpice: constraints.maxSpice };
+    const countWord = text.match(/\bfor\s+(one|two|three|four|five|\d+)\b/)?.[1];
+    const requestedQuantity = Number(text.match(/\border\s+(\d+)\b/)?.[1] ?? ({ one: 1, two: 2, three: 3, four: 4, five: 5 } as Record<string, number>)[countWord ?? ''] ?? countWord ?? 1);
+    if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > 20) { say('Please choose a quantity between one and twenty.'); return; }
     if (/\b(spicy|teekha)\b/.test(text) && !/not spicy|less spicy|kam teekha/.test(text)) args.minSpice = 3;
-    const cuisines = ['north indian', 'south indian', 'healthy', 'asian', 'italian', 'hyderabadi'];
+    const cuisines = ['north indian', 'south indian', 'healthy', 'asian', 'italian', 'hyderabadi', 'chinese', 'street food', 'seafood', 'desserts'];
     const cuisine = cuisines.find(c => text.includes(c));
     if (cuisine) args.cuisine = cuisine;
-    const term = ['paneer', 'biryani', 'dosa', 'idli', 'pizza', 'pasta', 'noodles', 'thali', 'chicken', 'tofu', 'dal', 'curd rice', 'garden', 'truffle', 'prawn', 'peanut chaat'].find(t => text.includes(t) && !text.includes(`no ${t}`));
+    else if (/\bdesserts?\b/.test(text)) args.cuisine = 'Desserts';
+    const term = ['paneer biryani', 'chicken biryani', 'egg fried rice', 'prawn curry', 'curd rice', 'peanut chaat', 'paneer', 'biryani', 'dosa', 'idli', 'pizza', 'pasta', 'noodles', 'thali', 'chicken', 'tofu', 'dal', 'garden', 'truffle', 'prawn'].find(t => text.includes(t) && !text.includes(`no ${t}`));
+    const restaurantName = text.match(/\bfrom\s+(.+?)(?:,|\s+whatever\b|\s+please\b|$)/)?.[1]?.trim();
     if (term) args.query = term;
-    const meaningful = cuisine || term || args.minSpice || Object.keys(parseConstraints(message)).length || /surprise|anything|pick for me/.test(text);
+    else if (restaurantName) args.query = restaurantName;
+    const meaningful = args.cuisine || term || restaurantName || args.minSpice || Object.keys(parseConstraints(message)).length || /surprise|anything|pick for me/.test(text);
     if (!meaningful && !state.clarification) { state.clarification = true; say('What are you in the mood for—Indian, Asian, Italian, or a healthy bowl?'); return; }
     if (!meaningful) { say('Try a dish or cuisine, like “spicy paneer under ₹300” or “South Indian”.'); return; }
     delete state.clarification;
     const hits = (await tools.call<Hit[]>('search_dishes', args)).filter(d => {
-      const subtotal = cart.subtotal + d.price;
+      const subtotal = cart.subtotal + d.price * requestedQuantity;
       return this.commerce.total(subtotal).total <= (constraints.maxTotal ?? profile.defaultBudget) && (!cart.items.length || cart.items[0].dish.restaurantId === d.restaurantId);
     });
     state.choices = hits.slice(0, 3).map(d => d.id);
     if (!hits.length) { say('I couldn’t find a dish matching all your preferences, budget, and delivery time. Would you like to adjust your budget or try another cuisine?'); return; }
-    if (/\b(show|recommend|suggest|browse|options)\b/.test(text)) {
+    if (/\b(recommend|suggest|browse|options)\b/.test(text) || (/\bshow\b/.test(text) && !/\bpreview\b/.test(text))) {
       state.awaitingChoice = true;
       say(hits.slice(0, 3).map((d, i) => `${i + 1}. ${d.name} · ₹${d.totalForOne} delivered · ${d.eta} min`).join('\n') + '\nWould you like the first one, or another option?'); return;
     }
     delete state.awaitingChoice;
-    await tools.call('add_to_cart', { dishId: hits[0].id, quantity: 1 });
+    await tools.call('add_to_cart', { dishId: hits[0].id, quantity: requestedQuantity });
     say(`I've picked ${hits[0].name} from ${hits[0].restaurant.name}. `); await preview();
   }
   async llm(message: string, state: State, tools: ToolConnection, say: (text: string) => void) {
     requireThat(process.env.LLM_API_KEY && process.env.LLM_MODEL, 'LLM_NOT_CONFIGURED', 'Set LLM_API_KEY and LLM_MODEL in .env, or use AGENT_MODE=demo.');
     const discovery = await tools.client.listTools();
     const excluded = ['place_order', 'acknowledge_high_value', 'update_profile', 'set_cart_constraints', 'preview_order'];
+    // Clearing a cart is a user-directed operation; a model cannot infer it from catalog text.
+    if (!/\b(clear (?:my |the )?cart|empty (?:my |the )?cart|start over)\b/i.test(message)) excluded.push('clear_cart');
     const available = discovery.tools.filter(t => !excluded.includes(t.name));
     const profile = await tools.call<Profile>('get_profile');
     const messages: Record<string, unknown>[] = [

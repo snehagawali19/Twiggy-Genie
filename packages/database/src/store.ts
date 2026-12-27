@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
 import { restaurantSchema, dishSchema } from '@twiggy/validation';
@@ -24,7 +24,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS catalog (id INTEGER PRIMARY KEY CHECK(id = 1), data TEXT NOT NULL);
     `);
     const saved = this.one<{ data: string }>('SELECT data FROM catalog WHERE id=1');
-    const source = catalog ?? (process.env.CATALOG_PATH ? JSON.parse(readFileSync(process.env.CATALOG_PATH, 'utf8')) : saved ? JSON.parse(saved.data) : demoCatalog());
+    const catalogPath = process.env.CATALOG_PATH || (existsSync('./data/catalog.json') ? './data/catalog.json' : undefined);
+    const source = catalog ?? (process.env.CATALOG_SOURCE === 'demo' ? demoCatalog() : catalogPath ? JSON.parse(readFileSync(catalogPath, 'utf8')) : saved ? JSON.parse(saved.data) : demoCatalog());
     this.catalog = z.object({ source: z.string(), restaurants: z.array(restaurantSchema), dishes: z.array(dishSchema) }).parse(source);
     const ids = new Set(this.catalog.restaurants.map(r => r.id));
     if (ids.size !== this.catalog.restaurants.length || new Set(this.catalog.dishes.map(d => d.id)).size !== this.catalog.dishes.length) throw new Error('Duplicate catalog IDs');

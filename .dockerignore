@@ -6,7 +6,8 @@ build
 .env.*
 .npm-cache
 .runtime
-data
+data/*.sqlite*
+data/imported
 test-results
 playwright-report
 reports

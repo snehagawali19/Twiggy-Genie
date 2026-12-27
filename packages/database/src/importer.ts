@@ -41,7 +41,7 @@ function list(value: unknown) {
   if (!text || /^(none|no allergens|n\/a)$/i.test(text)) return [];
   return text.split(/[;,|]/).map(v => v.trim());
 }
-const allergyAliases: Record<string, string> = { peanut: 'peanuts', nut: 'tree_nuts', nuts: 'tree_nuts', 'tree nuts': 'tree_nuts', 'tree-nuts': 'tree_nuts', almond: 'tree_nuts', almonds: 'tree_nuts', cashew: 'tree_nuts', cashews: 'tree_nuts', milk: 'dairy', lactose: 'dairy', wheat: 'gluten', egg: 'eggs', prawn: 'shellfish', prawns: 'shellfish', shrimp: 'shellfish', soybean: 'soy', soya: 'soy' };
+const allergyAliases: Record<string, string> = { peanut: 'peanuts', nut: 'tree_nuts', nuts: 'tree_nuts', tree_nut: 'tree_nuts', 'tree nuts': 'tree_nuts', 'tree-nuts': 'tree_nuts', almond: 'tree_nuts', almonds: 'tree_nuts', cashew: 'tree_nuts', cashews: 'tree_nuts', milk: 'dairy', lactose: 'dairy', wheat: 'gluten', egg: 'eggs', prawn: 'shellfish', prawns: 'shellfish', shrimp: 'shellfish', soybean: 'soy', soya: 'soy' };
 export function normalizeCatalog(restaurants: Row[], dishes: Row[], mapping: FieldMap = {}): Catalog {
   const restaurantRows = restaurants.map((r, index) => {
     const pick = (key: string, ...aliases: string[]) => get(r, mapping.restaurants?.[key] ?? key, ...aliases);
@@ -57,18 +57,28 @@ export function normalizeCatalog(restaurants: Row[], dishes: Row[], mapping: Fie
   const dishRows = dishes.map((r, index) => {
     const pick = (key: string, ...aliases: string[]) => get(r, mapping.dishes?.[key] ?? key, ...aliases);
     try {
-      const rawDiet = String(pick('diet', 'diet_type', 'veg_nonveg') ?? '').toLowerCase().trim();
-      const diet = ({ veg: 'veg', vegetarian: 'veg', 'non-veg': 'non-veg', nonveg: 'non-veg', 'non veg': 'non-veg', 'non-vegetarian': 'non-veg', jain: 'jain' } as Row)[rawDiet]
+      const rawDiet = String(pick('diet', 'diet_type', 'veg_nonveg', 'veg_type') ?? '').toLowerCase().trim();
+      const diet = ({ veg: 'veg', vegetarian: 'veg', egg: 'non-veg', 'non-veg': 'non-veg', nonveg: 'non-veg', 'non veg': 'non-veg', 'non-vegetarian': 'non-veg', jain: 'jain' } as Row)[rawDiet]
         ?? (pick('isVeg', 'is_veg', 'vegetarian') !== undefined ? bool(pick('isVeg', 'is_veg', 'vegetarian'), 'vegetarian flag') ? 'veg' : 'non-veg' : undefined);
       const restaurantId = String(pick('restaurantId', 'restaurant_id') ?? '');
       const dishAllergens = list(pick('allergens', 'allergen_list')).map(a => { const key = a.toLowerCase().trim(); return allergyAliases[key] ?? key; });
+      const dishName = String(pick('name', 'dish_name') ?? '').toLowerCase();
+      // The supplied catalog has Fish Fry entries with an empty allergen list. Add only
+      // allergens strongly implied by an ingredient named in the dish title.
+      if (/\b(fish|salmon|tuna)\b/.test(dishName)) dishAllergens.push('fish');
+      if (/\b(prawn|shrimp|crab|lobster)\b/.test(dishName)) dishAllergens.push('shellfish');
+      if (/\b(egg|omelette|omelet)\b/.test(dishName) || rawDiet === 'egg') dishAllergens.push('eggs');
+      if (/\b(peanut)\b/.test(dishName)) dishAllergens.push('peanuts');
+      if (/\b(almond|cashew|walnut|pistachio)\b/.test(dishName)) dishAllergens.push('tree_nuts');
+      if (/\b(paneer|cheese|curd|yogurt|yoghurt|milk|lassi)\b/.test(dishName)) dishAllergens.push('dairy');
+      if (/\b(tofu|soy|soya)\b/.test(dishName)) dishAllergens.push('soy');
       // Ambiguous "nuts" conservatively excludes both peanut and tree-nut profiles.
       if (list(pick('allergens', 'allergen_list')).some(a => /^nuts?$/i.test(a))) dishAllergens.push('peanuts');
       return dishSchema.parse({ id: String(pick('id', 'dish_id') ?? ''), restaurantId, name: pick('name', 'dish_name'),
         cuisine: pick('cuisine') ?? restaurantRows.find(r => r.id === restaurantId)?.cuisine, diet,
         jainFriendly: bool(pick('jainFriendly', 'jain_friendly', 'is_jain', 'is_jain_friendly'), 'Jain-friendly flag'),
         spiceLevel: Number(pick('spiceLevel', 'spice_level')), allergens: [...new Set(dishAllergens)],
-        price: Number(pick('price', 'price_inr')), prepTime: Number(pick('prepTime', 'prep_time', 'prep_time_minutes', 'prep_time_min')),
+        price: Number(pick('price', 'price_inr')), prepTime: Number(pick('prepTime', 'prep_time', 'prep_time_minutes', 'prep_time_min', 'prep_minutes')),
         rating: Number(pick('rating', 'avg_rating')), available: pick('available', 'is_available') === undefined ? true : bool(pick('available', 'is_available'), 'dish availability'),
       });
     } catch (e) { throw new Error(`Dish row ${index + 1}: ${(e as Error).message}`); }

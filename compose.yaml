@@ -10,6 +10,7 @@ services:
       PORT: 3001
       APP_ORIGIN: http://localhost:3001
       DATABASE_PATH: /app/data/twiggy.sqlite
+      CATALOG_PATH: /app/catalog.json
       AGENT_MODE: demo
       ORDER_STEP_MS: 15000
     volumes:
