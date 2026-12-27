@@ -131,14 +131,14 @@ Browser tests use installed Microsoft Edge on Windows. On other systems, run `np
 The synthetic evaluation runner creates isolated accounts, calls the HTTP signup/profile/chat endpoints, drives Genie through real MCP roundtrips, and checks cart/order outcomes after every turn. It reports task success, constraint violations, tool calls, scenario latency, and cost in `reports/eval-results.json`, `reports/eval-results.md`, and the block below. Running an evaluation does not change your development database. `npm run eval:challenge` separately runs the exact supplied 40 requests and expectation fields with the real catalog; its per-case report is in `reports/challenge-eval.json`.
 
 <!-- EVAL_RESULTS_START -->
-Evaluated 2026-12-27T07:24:51.307Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
+Evaluated 2026-12-27T07:55:37.334Z. Suite: **Synthetic demo intents — NOT the assignment’s supplied 40 intents**. Agent: **demo**.
 
 | Metric | Measured result |
 | --- | --- |
 | Task success | 36/36 (100%) |
 | Constraint violations | 0 |
 | Average tool calls per scenario | 5.69 |
-| Average scenario latency | 47 ms |
+| Average scenario latency | 57 ms |
 | Total model cost | $0.000000 |
 
 Latency includes all chat turns, MCP roundtrips, and outcome reads, excluding account setup. Demo mode uses no model, so its $0 cost and speed do not predict LLM performance. These are development fixtures, not an independent model-quality benchmark.
@@ -148,7 +148,7 @@ No failing scenarios in this run.
 <!-- EVAL_RESULTS_END -->
 
 <!-- CHALLENGE_EVAL_START -->
-Original challenge intents: **40/40 passed (100%)** in **demo** mode. Constraint violations: **0**. Average tool calls: **4.53**. Average case latency: **92 ms**. Model cost: **$0.000000**. Each case uses its exact supplied first-turn request and profile; the evaluator sends separate approval turns only after a preview. For source profiles without budget, evaluation sets defaultBudget to INR 2,000. An explicit source budget is preserved. Above-2,000 reapproval applies only if a valid in-budget preview exists. See `reports/challenge-eval.json` for every outcome and failure.
+Original challenge intents: **40/40 passed (100%)** in **demo** mode. Constraint violations: **0**. Average tool calls: **4.53**. Average case latency: **91 ms**. Model cost: **$0.000000**. Each case uses its exact supplied first-turn request and profile; the evaluator sends separate approval turns only after a preview. For source profiles without budget, evaluation sets defaultBudget to INR 2,000. An explicit source budget is preserved. Above-2,000 reapproval applies only if a valid in-budget preview exists. See `reports/challenge-eval.json` for every outcome and failure.
 
 No failures.
 

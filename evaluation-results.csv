@@ -1,0 +1,7 @@
+"Test","Status","Duration"
+"build","PASS","27.77s"
+"test:browser","PASS","19.16s"
+"eval","PASS","5.95s"
+"eval:challenge","PASS","5.76s"
+"llm:smoke","PASS","7.16s"
+"mcp:smoke","PASS","1.76s"
