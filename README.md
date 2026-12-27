@@ -31,7 +31,7 @@ twiggy/
 
 ## Run locally
 
-Requires **Node.js 24+** and npm. Dependencies are already installed in this workspace.
+Requires **Node.js 24+** and npm. Run the setup commands from the repository root. Copy `.env.example` only when creating your local configuration.
 
 ```powershell
 npm install
@@ -86,10 +86,18 @@ Catalog changes retain immutable order snapshots and invalidate changed checkout
 ## Use a real LLM
 Set these values in your local `.env` (never commit API keys):
 
+```dotenv
+AGENT_MODE=llm
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_API_KEY=your-provider-key
+LLM_MODEL=openai/gpt-4o-mini
+```
 
-The adapter uses the Chat Completions tool-calling interface and discovers tool schemas from the actual MCP server. Other providers exposing that interface can use their own base URL. Around 16 model-selected tool calls, and a 45-second timeout per model call. Run `npm run llm:smoke` to check the configured provider against an isolated in-memory account and the challenge catalog; it prints tool and outcome metadata without printing the key.
+Set `LLM_INPUT_USD_PER_MILLION` and `LLM_OUTPUT_USD_PER_MILLION` to your provider's prices for estimated cost reporting. The default example configuration runs in demo mode.
 
-Checkout, high-value approvals, and explicit budget parsing remain in application code. The model cannot invoke `place_order`, the high-value approval tool, or profile/constraint edits. The demo agent is an intentionally limited deterministic parser, not an LLM or a claim of general natural-language competence. T. 
+The adapter uses the Chat Completions tool-calling interface and discovers tool schemas from the actual MCP server. Other providers exposing that interface can use their own base URL. Each chat request allows eight model rounds and 16 model-selected tool calls, with a 45-second timeout per provider call. Run `npm run llm:smoke` to check the configured provider against an isolated in-memory account and the challenge catalog. It prints tool and outcome metadata and incurs provider charges.
+
+Checkout, high-value approvals, and explicit budget parsing run in application code. Demo mode uses a deterministic parser. A previous live OpenRouter smoke test with `openai/gpt-4o-mini` searched dishes, added an item, and reached a cart preview.
 
 ## Connect a real MCP client
 
@@ -165,6 +173,10 @@ This requires `CATALOG_PATH` and validates the case schema; unsupported case for
 
 ## Deployment
 
+Public deployment is pending. The planned platform is Vercel. Its Functions require shared durable storage because local SQLite files cannot persist application data. The current backend requires a database/runtime adaptation for Vercel Functions, or a persistent API host behind the Vercel frontend. See [Vercel runtime storage documentation](https://vercel.com/docs/functions/runtimes).
+
+For a persistent Node host, use Node 24+, `npm ci`, `npm run build`, and `npm start`. Set `HOST=0.0.0.0`, the host-assigned `PORT`, `APP_ORIGIN` to the public HTTPS origin, `NODE_ENV=production`, and `DATABASE_PATH` to persistent writable storage. Set the LLM variables on the server for Genie LLM mode. Preserve the public Host header and disable proxy buffering for SSE. Verify `/api/health`, account login, and `/mcp` using an external client after deployment.
+
 ```powershell
 docker compose up --build
 ```
@@ -187,7 +199,7 @@ Run **one application instance** with its SQLite volume. The endpoint rate limit
 - `apps/web/src/`: responsive React app and original SVG food illustrations.
 - `apps/api/tests/` and `tests/e2e/`: backend, transport, security, importer, and browser checks.
 - `scripts/eval.ts`: reproducible end-to-end benchmark runner.
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): design decisions and trust boundaries.
+- [ARCHITECTURE.md](ARCHITECTURE.md): design decisions and trust boundaries.
 - [API.md](docs/API.md): API endpoints and confirmation examples.
 
 Illustrations are original SVGs; no external image/font service is required.
