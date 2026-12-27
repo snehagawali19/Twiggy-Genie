@@ -185,21 +185,3 @@ This runs the local HTTP demo on port 3001 with a named SQLite volume. Docker co
 
 Run **one application instance** with its SQLite volume. The endpoint rate limits are in-process and conservative when multiple users share a proxy IP. There is no email verification/reset flow, OAuth issuer, payments, real courier integration, geocoder, shared ordering, voice, or weather service. Public operations also need backups and monitoring appropriate to the deployment.
 
-## Project map
-
-- `apps/api/src/commerce.ts`: shared commerce rules, confirmations, pricing, ETA, and lifecycle.
-- `apps/api/src/tools.ts`: 17 typed MCP tool definitions, all scoped to the authenticated user.
-- `apps/api/src/agent.ts`: guarded chat state machine, demo interpreter, real LLM adapter.
-- `apps/api/src/app.ts`: HTTP API, authentication middleware, SSE, and stateless Streamable HTTP.
-- `packages/database/src/store.ts`: parameterized SQLite persistence and transactions.
-- `packages/database/src/importer.ts`: validated JSON/CSV ingestion and field mapping.
-- `packages/validation/src/index.ts`: reusable Zod schemas.
-- `packages/types/src/index.ts`: shared TypeScript contracts.
-- `packages/config/src/index.ts`: city, allergen, and lifecycle constants.
-- `apps/web/src/`: responsive React app and original SVG food illustrations.
-- `apps/api/tests/` and `tests/e2e/`: backend, transport, security, importer, and browser checks.
-- `scripts/eval.ts`: reproducible end-to-end benchmark runner.
-- [ARCHITECTURE.md](ARCHITECTURE.md): design decisions and trust boundaries.
-- [API.md](docs/API.md): API endpoints and confirmation examples.
-
-Illustrations are original SVGs; no external image/font service is required.
